@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celle-Læring for Ungdomsskolen</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --primary: #1a365d;
+            --secondary: #2b6cb0;
+            --success: #2f855a;
+            --error: #c53030;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: #2d3748;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        .nav-btn {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .nav-btn:hover { background: #2c5282; }
+        .nav-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+
+        .game-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin-top: 10px;
+        }
+
+        .question-box {
+            background: #edf2f7;
+            padding: 25px;
+            border-radius: 12px;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            border-left: 8px solid var(--secondary);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #cbd5e0;
+            color: #2d3748;
+            text-align: left;
+            padding: 18px;
+        }
+
+        .option-btn:hover { background: #f7fafc; border-color: var(--secondary); }
+
+        .feedback {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 2em;
+        }
+
+        .hidden { display: none; }
+
+        @media (min-width: 600px) {
+            .options-grid { grid-template-columns: 1fr 1fr; }
+            .menu { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Naturfag: Celler</h1>
+        <p>Velg en kategori for å starte</p>
+    </header>
+
+    <div class="menu">
+        <button class="nav-btn" onclick="startQuiz('bakterie')">Bakterie</button>
+        <button class="nav-btn" onclick="startQuiz('dyr')">Dyrecelle</button>
+        <button class="nav-btn" onclick="startQuiz('plante')">Plantecelle</button>
+        <button class="nav-btn" onclick="startQuiz('respirasjon')" style="background: #805ad5;">Ånding</button>
+    </div>
+
+    <div id="quiz-area" class="game-card hidden">
+        <h2 id="title-display">Overskrift</h2>
+        <div class="question-box" id="question-text">Spørsmål her?</div>
+        <div class="options-grid" id="options-container"></div>
+        <div class="feedback" id="feedback"></div>
+    </div>
+</div>
+
+<script>
+    const content = {
+        definitions: {
+            "Cellemembran": "har små porer der noen stoffer slipper gjennom membranen og andre ikke.",
+            "Cellevegg": "beskytter cellen mot bevegelser og trykk.",
+            "Proteintråder": "gjør at bakterien kan bevege seg og feste seg til ting.",
+            "Cellekjerne": "beskytter DNA.",
+            "Indre kanalsystem": "transporterer viktige stoffer i cellen.",
+            "Ribosomer": "lager proteiner.",
+            "Mitokondrium": "cellens energiverk som forbrenner glukose.",
+            "Kloroplaster": "lager glukose gjennom fotosyntese.",
+            "Saftrom": "lagrer cellesaft som inneholder sukker.",
+            "Cellevæske": "fyller tomrommet i cellen og inneholder vann og andre stoffer.",
+            "DNA": "er arvestoffet i cellen."
+        },
+        categories: {
+            bakterie: {
+                name: "Bakteriecellen",
+                parts: ["Cellevegg", "Cellemembran", "Cellevæske", "DNA", "Ribosomer", "Proteintråder"]
+            },
+            dyr: {
+                name: "Dyrecellen",
+                parts: ["Cellemembran", "Cellevæske", "Cellekjerne", "Indre kanalsystem", "Ribosomer", "Mitokondrium"]
+            },
+            plante: {
+                name: "Plantecellen",
+                parts: ["Cellevegg", "Cellemembran", "Cellevæske", "Cellekjerne", "Indre kanalsystem", "Ribosomer", "Mitokondrium", "Kloroplaster", "Saftrom"]
+            },
+            respirasjon: {
+                name: "Celleånding",
+                custom: [
+                    { q: "Hvilke stoffer brukes i celleåndingen?", a: "Glukose og vann", alt: ["Karbondioksid og vann", "Sollys og sukker", "Oksygen og nitrogen"] },
+                    { q: "Hvilke avfallsstoffer produseres i celleåndingen?", a: "Karbondioksid og vann", alt: ["Glukose og oksygen", "Oksygen og vann", "Sukker og salt"] }
+                ]
+            }
+        }
+    };
+
+    let currentQuestions = [];
+    let currentIdx = 0;
+
+    function startQuiz(catKey) {
+        const cat = content.categories[catKey];
+        const quizArea = document.getElementById('quiz-area');
+        const feedback = document.getElementById('feedback');
+        
+        quizArea.classList.remove('hidden');
+        feedback.innerText = "";
+        currentIdx = 0;
+        currentQuestions = [];
+
+        document.getElementById('title-display').innerText = cat.name;
+
+        if (catKey === 'respirasjon') {
+            currentQuestions = cat.custom.map(item => ({
+                question: item.q,
+                correct: item.a,
+                options: shuffle([...item.alt, item.a])
+            }));
+        } else {
+            // Lag spørsmål for hver del i valgt celle
+            currentQuestions = cat.parts.map(part => ({
+                question: `Hvilken del av cellen ${content.definitions[part]}?`,
+                correct: part,
+                options: shuffle(selectRandomParts(part, cat.parts))
+            }));
+        }
+
+        shuffle(currentQuestions);
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (currentIdx >= currentQuestions.length) {
+            document.getElementById('question-text').innerText = "Bra jobbet! Du har fullført kategorien.";
+            document.getElementById('options-container').innerHTML = "";
+            return;
+        }
+
+        const q = currentQuestions[currentIdx];
+        document.getElementById('question-text').innerText = q.question;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = "";
+        
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.onclick = () => check(opt, q.correct);
+            container.appendChild(btn);
+        });
+    }
+
+    function check(selected, correct) {
+        const fb = document.getElementById('feedback');
+        if (selected === correct) {
+            fb.innerText = "Riktig! 🎉";
+            fb.style.color = "var(--success)";
+            setTimeout(() => {
+                fb.innerText = "";
+                currentIdx++;
+                renderQuestion();
+            }, 1200);
+        } else {
+            fb.innerText = "Prøv igjen! ❌";
+            fb.style.color = "var(--error)";
+        }
+    }
+
+    function selectRandomParts(correctPart, allParts) {
+        // Sikrer at vi har 4 alternativer hvis mulig
+        let opts = [correctPart];
+        let pool = allParts.filter(p => p !== correctPart);
+        while (opts.length < Math.min(4, allParts.length)) {
+            let randIdx = Math.floor(Math.random() * pool.length);
+            opts.push(pool.splice(randIdx, 1)[0]);
+        }
+        return opts;
+    }
+
+    function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+</script>
+
+</body>
+</html>
